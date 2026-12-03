@@ -1,43 +1,32 @@
-
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
-from pydantic import BaseModel, Field
-import joblib
+from fastapi import FastAPI, HTTPException
 
-
-MODEL_PATH = "artifacts/classifier.joblib"
+from app.model import load_model
+from app.schemas import (
+    PredictionRequest,
+    PredictionResponse
+)
+from app.services import predict_category
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    app.state.model = joblib.load(MODEL_PATH)
-
-    print("ML model loaded successfully!")
+    app.state.model = load_model()
 
     yield
-
     app.state.model = None
 
 
 app = FastAPI(
-    title="News Category Classifier",
-    version="1.0.0",
+    title="News Classifier API",
     lifespan=lifespan
 )
 
 
-class PredictionRequest(BaseModel):
-    text: str = Field(min_length=1)
-
-
-class PredictionResponse(BaseModel):
-    prediction: str
-
-
 @app.get("/health")
-def health_check():
+def health():
     return {"status": "healthy"}
 
 
@@ -45,22 +34,20 @@ def health_check():
     "/predict",
     response_model=PredictionResponse
 )
-def predict(
-    request: Request,
-    payload: PredictionRequest
-):
-
-    model = request.app.state.model
+def predict(request: PredictionRequest):
 
     try:
-        prediction = model.predict([payload.text])
+        prediction = predict_category(
+            app.state.model,
+            request.text
+        )
 
         return PredictionResponse(
-            prediction=str(prediction[0])
+            prediction=prediction
         )
 
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Prediction failed: {str(e)}"
-        )
+            detail="Prediction failed"
+        ) from e
