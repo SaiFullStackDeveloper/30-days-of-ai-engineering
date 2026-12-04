@@ -1,11 +1,12 @@
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-jupyter
-ipykernel
-joblib
-pytest
-google-genai
-python-dotenv
+numpy # for numerical computing
+pandas # for data manipulation and analysis
+scikit-learn # for machine learning
+matplotlib # for data visualization
+seaborn # for statistical data visualization
+jupyter # for interactive development
+ipykernel # for Jupyter kernel
+joblib # for parallel computing
+pytest # for testing
+google-genai #for Google Generative AI API
+python-dotenv # for managing environment variables
+pydantic  #it's a python data validation and settings management library
