@@ -1,3 +1,5 @@
+# python -m pip install -r requirements.txt
+
 numpy # for numerical computing
 pandas # for data manipulation and analysis
 scikit-learn # for machine learning
@@ -10,3 +12,7 @@ pytest # for testing
 google-genai #for Google Generative AI API
 python-dotenv # for managing environment variables
 pydantic  #it's a python data validation and settings management library
+pymupdf # for working with PDF files
+sentence-transformers # for sentence embeddings and semantic search
+faiss-cpu # for efficient similarity search and clustering of dense vectors
+sentence-transformers # for sentence embeddings and semantic search

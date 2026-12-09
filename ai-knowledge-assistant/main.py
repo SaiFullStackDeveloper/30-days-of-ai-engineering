@@ -1,60 +1,23 @@
+from ingestion.pdf_loader import extract_text_from_pdf
 import os
-from dotenv import load_dotenv
-from google import genai
 
-load_dotenv()
+pdf_path = "Documents/Machine-Learning-For-Absolute-Beginners.pdf"
 
-api_key = os.getenv("GEMINI_API_KEY")
+empty_pages = []  # List to store empty pages
+if os.path.exists(pdf_path):
+    pages = extract_text_from_pdf(pdf_path) 
 
-if not api_key:
-    raise ValueError("GEMINI_API_KEY not configured")
+    for page in pages:
+        if not page['text'].strip():  # Check if the extracted text is empty (after stripping whitespace)
+            print(f"Empty page detected at page number: {page['page']}")
+            empty_pages.append(page['page']) 
 
-client = genai.Client(api_key=api_key)
+        if page['text'].strip():  # Check if the extracted text is not empty
+            print(f"\nPage : {page['page']}")
+            print(page['text'][:500])  # Print the first 500 characters of the extracted text for each page
 
-MODEL_NAME = "gemini-3.5-flash-lite"
-
-
-def generate_response(prompt: str) -> str:
-
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt
-    )
-
-    return response.text
-
-from google.genai import types
-def generate_sys_response(prompt: str) -> str:
-
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-
-        contents="""
-        Explain what a Python decorator is.
-        Give one practical example.
-        """,
-
-        config=types.GenerateContentConfig(
-
-            system_instruction="""
-            You are a senior Python developer
-            teaching a junior developer.
-
-            Follow these rules:
-            1. Use simple English.
-            2. Explain technical concepts clearly.
-            3. Give practical examples.
-            4. Avoid unnecessary theory.
-            """,
-
-            temperature=0.3,
-
-            max_output_tokens=300
-        )
-    )
-
-    print(response.text)
-
-
-
-
+    if empty_pages:
+        print(f"\nTotal empty pages detected: {len(empty_pages)}")
+        print(f"Empty page numbers: {empty_pages}")
+else :
+    print("The specified PDF file does not exist.")
